@@ -1,10 +1,13 @@
 {
-  "version": "1",
   "name": "Finora API",
   "type": "collection",
   "ignore": [
     "node_modules",
     ".git",
     "__pycache__"
-  ]
+  ],
+  "size": 0,
+  "filesCount": 0,
+  "version": "1",
+  "collectionVersion": "v0.0.1"
 }

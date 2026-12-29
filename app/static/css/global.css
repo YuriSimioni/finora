@@ -1,0 +1,68 @@
+
+@font-face {
+    font-family: "Inter";
+    src: url("../fonts/Inter.ttf") format("truetype");
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    --text: white;
+    --text-secondary: #A1A1AA;
+    --content-bg: #111114;
+    --content-bg-secondary: #141417;
+    --bg-color: #0B0B0D;
+    --border-content-color: #26262B;
+
+    --primary: #5B8CFF;
+    --primary-hover: #4371dc;
+    --success: #22C55E;
+    --error: #EF4444;
+
+    font-family: "Inter", sans-serif;
+
+    color: var(--text);
+    background-color: var(--bg-color);
+
+
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+    padding: 0;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+button,
+input,
+textarea,
+select {
+    font: inherit;
+}
+
+
+footer#footerpage {
+    width: 100vw;
+    height: auto;
+    padding: 4px 2%;
+    background: var(--content-bg);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: grey;
+    font-size: .7em;
+    gap: 10px;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    & svg {
+        width: 16px;
+        height: 16px;
+        fill: grey;
+    }
+}

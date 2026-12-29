@@ -1,4 +1,4 @@
-from flask import Flask
+from flask import Flask, render_template
 
 def create_app() -> Flask:
     
@@ -6,6 +6,6 @@ def create_app() -> Flask:
     
     @app.route("/")
     def index():
-        return "Hello World Finora!"
+        return render_template("auth/login.html")
     
     return app

@@ -53,6 +53,14 @@ select {
     font: inherit;
 }
 
+#content {
+    width: 85vw;
+    height: auto;
+    position: absolute;
+    left: 15vw;
+    top: 70px;
+    padding: 20px;
+}
 
 footer#footerpage {
     width: 100vw;

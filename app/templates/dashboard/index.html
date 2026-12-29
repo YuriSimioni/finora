@@ -1,16 +1,21 @@
 {% extends "base/base.html" %}
 
-{% block title %}Dashboard - {{current_user.name}} {{current_user.surname}}{% endblock title %}
-
+{% block title %}
+Dashboard - {{ current_user.name }} {{ current_user.surname }}
+{% endblock %}
 
 {% block header %}
-<link rel="stylesheet" href="{{url_for('static', filename='css/auth/login.css')}}">
-{% endblock header %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard/dashboard.css') }}">
+{% endblock %}
 
 {% block content %}
 
+{% include "base/header.html" %}
+{% include "base/sidebar.html" %}
 
-<h1>Dashboard {{current_user.name}}</h1>
-<a href="{{url_for('auth.logout')}}">Sair</a>
+<div id="content">
+    <h1>Dashboard {{ current_user.name }}</h1>
+    <a href="{{ url_for('auth.logout') }}">Sair</a>
+</div>
 
-{% endblock content %}
+{% endblock %}

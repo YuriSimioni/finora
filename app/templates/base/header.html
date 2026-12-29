@@ -1,0 +1,514 @@
+
+<style>
+    header#header {
+        width: calc(100% - 15vw);
+        height: 70px;
+        padding: 10px 20px;
+        box-sizing: border-box;
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 100;
+        background: var(--content-bg);
+        border-bottom: 1px solid var(--border-content-color);
+
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        & #input-search {
+            width: 35%;
+            max-width: 450px;
+            min-width: 180px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border: 1px solid var(--border-content-color);
+            border-radius: 5px;
+            background: var(--content-bg-secondary);
+
+            & input {
+                width: 100%;
+                padding: 3px;
+                border: none;
+                outline: none;
+                background: none;
+                color: var(--text);
+                font-size: .9em;
+            }
+
+            & > svg {
+                width: 18px;
+                height: 18px;
+                opacity: .7;
+            }
+
+            & #search-results {
+                display: none;
+                position: absolute;
+                top: calc(100% + 10px);
+                left: 0;
+                width: 100%;
+                box-sizing: border-box;
+                padding: 5px;
+                background: var(--content-bg);
+                border: 1px solid var(--border-content-color);
+                border-radius: 6px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, .12);
+                z-index: 200;
+
+                & .search-result {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    & > svg {
+        flex-shrink: 0;
+    }
+
+    & .search-result-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    & .search-result-title {
+        font-size: .9em;
+        font-weight: 600;
+    }
+
+    & .search-result-description {
+        font-size: .75em;
+        opacity: .6;
+    }
+}
+
+                & .search-result {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 10px;
+                    border-radius: 4px;
+                    color: var(--text);
+                    text-decoration: none;
+                    font-size: .9em;
+                    cursor: pointer;
+
+                    &:hover,
+                    &.active {
+                        background: var(--content-bg-secondary);
+                    }
+
+                    & svg {
+                        width: 17px;
+                        height: 17px;
+                        opacity: .7;
+                    }
+                }
+
+                & .search-empty {
+                    padding: 12px;
+                    color: var(--text);
+                    opacity: .6;
+                    font-size: .85em;
+                }
+            }
+        }
+
+        & #user-section {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+
+            & .user-avatar {
+                width: 38px;
+                height: 38px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 50%;
+                background: var(--content-bg-secondary);
+                border: 1px solid var(--border-content-color);
+                color: var(--text);
+                font-size: .85em;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+            & > svg {
+                width: 17px;
+                height: 17px;
+                opacity: .7;
+                transition: transform 150ms ease-in-out;
+            }
+
+            &.open > svg {
+                transform: rotate(180deg);
+            }
+
+            & #dropdown-user-section {
+                width: 180px;
+                display: none;
+                flex-direction: column;
+                gap: 3px;
+                padding: 6px;
+                position: absolute;
+                top: calc(100% + 20px);
+                right: 0;
+                background: var(--content-bg);
+                border: 1px solid var(--border-content-color);
+                border-radius: 6px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, .15);
+
+                & a {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 10px;
+                    color: var(--text);
+                    text-decoration: none;
+                    font-size: .85em;
+                    border-radius: 4px;
+                    transition: background 150ms ease-in-out;
+
+                    & svg {
+                        width: 17px;
+                        height: 17px;
+                    }
+
+                    &:hover {
+                        background: var(--content-bg-secondary);
+                    }
+                }
+            }
+        }
+    }
+
+    @media (max-width: 768px) {
+        header#header {
+            width: 100%;
+            padding: 10px;
+
+            & #input-search {
+                width: 60%;
+                min-width: 0;
+            }
+        }
+    }
+</style>
+
+<header id="header">
+
+    <div id="input-search">
+        <i data-lucide="search"></i>
+
+        <input
+            type="search"
+            name="search-input"
+            id="search-input"
+            placeholder="Onde você deseja ir?"
+            autocomplete="off"
+        >
+
+        <div id="search-results"></div>
+    </div>
+
+    <div id="user-section">
+
+        <button type="button" class="user-avatar">
+            {{ current_user.name[0].upper() }}{{ current_user.surname[0].upper() }}
+        </button>
+
+        <div id="dropdown-user-section">
+
+            <a href="">
+                <i data-lucide="circle-user"></i>
+                Minha conta
+            </a>
+
+            <a href="">
+                <i data-lucide="log-out"></i>
+                Sair
+            </a>
+
+        </div>
+
+        <i data-lucide="chevron-down"></i>
+
+    </div>
+
+</header>
+
+<script>
+    $(function () {
+
+        // =========================================
+        // MENU DO USUÁRIO
+        // =========================================
+
+        const userSection = $("#user-section");
+        const userTrigger = $("#user-section .user-avatar");
+        const userDropdown = $("#dropdown-user-section");
+
+        userTrigger.on("click", function (event) {
+            event.stopPropagation();
+
+            const isOpen = userSection.hasClass("open");
+
+            userSection.toggleClass("open", !isOpen);
+
+            if (isOpen) {
+                userDropdown.stop(true, true).slideUp(150);
+            } else {
+                userDropdown.stop(true, true).slideDown(150);
+            }
+        });
+
+        userDropdown.on("click", function (event) {
+            event.stopPropagation();
+        });
+
+        // =========================================
+        // BUSCA E NAVEGAÇÃO
+        // =========================================
+
+        const input = $("#search-input");
+        const results = $("#search-results");
+
+        // Páginas disponíveis para navegação
+        const pages = [
+            {
+                title: "Dashboard",
+                description: "Visualize um resumo das suas finanças.",
+                keywords: ["inicio", "início", "painel", "dashboard"],
+                url: "{{ url_for('dashboard.index') }}",
+                icon: "layout-dashboard"
+            },
+            {
+                title: "Cadastrar usuário",
+                description: "Adicione um novo usuário ao sistema.",
+                keywords: ["cadastrar", "criar", "novo", "usuário", "usuario"],
+                url: "/admin/users/create",
+                icon: "user-plus"
+            },
+            {
+                title: "Listar usuários",
+                description: "Consulte e gerencie os usuários cadastrados.",
+                keywords: ["listar", "usuários", "usuario", "usuarios"],
+                url: "/admin/users",
+                icon: "users"
+            },
+            {
+                title: "Cadastrar categoria",
+                description: "Crie categorias para organizar suas movimentações.",
+                keywords: ["cadastrar", "criar", "categoria"],
+                url: "/categories/create",
+                icon: "folder-plus"
+            },
+            {
+                title: "Movimentações financeiras",
+                description: "Consulte todas as entradas e saídas financeiras.",
+                keywords: ["movimentações", "financeiro", "transações"],
+                url: "/transactions",
+                icon: "arrow-left-right"
+            },
+            {
+                title: "Receitas",
+                description: "Visualize e gerencie suas entradas financeiras.",
+                keywords: ["receitas", "entrada", "ganhos"],
+                url: "/revenues",
+                icon: "trending-up"
+            },
+            {
+                title: "Despesas",
+                description: "Visualize e gerencie seus gastos.",
+                keywords: ["despesas", "gastos", "saídas"],
+                url: "/expenses",
+                icon: "trending-down"
+            },
+            {
+                title: "Relatórios",
+                description: "Analise indicadores e relatórios financeiros.",
+                keywords: ["relatórios", "relatorio", "análises"],
+                url: "/reports",
+                icon: "chart-no-axes-combined"
+            }
+        ];
+
+        let selectedIndex = -1;
+        let filteredPages = [];
+
+        // Remove acentos e padroniza texto
+        function normalize(value) {
+            return value
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        input.on("focus", function () {
+            renderResults($(this).val());
+        });
+        // Renderiza as sugestões
+        function renderResults(query) {
+
+            const search = normalize(query.trim());
+
+            selectedIndex = -1;
+            filteredPages = [];
+
+            if (!search) {
+                filteredPages = [...pages];
+            } else {
+                filteredPages = pages.filter(page => {
+
+                    const title = normalize(page.title);
+                    const description = normalize(page.description);
+                    const keywords = page.keywords.map(normalize);
+
+                    return title.includes(search) ||
+                        description.includes(search) ||
+                        keywords.some(keyword => keyword.includes(search));
+
+                });
+            }
+
+            
+
+            filteredPages = pages.filter(page => {
+
+                const title = normalize(page.title);
+
+                const keywords = page.keywords.map(normalize);
+
+                return title.includes(search) ||
+                    keywords.some(keyword => keyword.includes(search));
+
+            });
+
+            results.empty();
+
+            if (filteredPages.length === 0) {
+
+                results.append(`
+                    <div class="search-empty">
+                        Nenhuma opção encontrada.
+                    </div>
+                `);
+
+            } else {
+
+                filteredPages.forEach((page, index) => {
+
+                    results.append(`
+                        <a href="${page.url}"
+                        class="search-result"
+                        data-index="${index}">
+
+                            <i data-lucide="${page.icon}"></i>
+
+                            <div class="search-result-content">
+                                <span class="search-result-title">${page.title}</span>
+                                <span class="search-result-description">${page.description}</span>
+                            </div>
+
+                        </a>
+                    `);
+
+                });
+
+            }
+
+            results.show();
+
+            lucide.createIcons();
+        }
+
+        // Atualiza a pesquisa enquanto o usuário digita
+        input.on("input", function () {
+            renderResults($(this).val());
+        });
+
+        // Navegação pelo teclado
+        input.on("keydown", function (event) {
+
+            if (event.key === "ArrowDown") {
+
+                event.preventDefault();
+
+                if (filteredPages.length > 0) {
+                    selectedIndex = (selectedIndex + 1) % filteredPages.length;
+                    updateSelection();
+                }
+
+            }
+
+            if (event.key === "ArrowUp") {
+
+                event.preventDefault();
+
+                if (filteredPages.length > 0) {
+                    selectedIndex = selectedIndex <= 0
+                        ? filteredPages.length - 1
+                        : selectedIndex - 1;
+
+                    updateSelection();
+                }
+
+            }
+
+            if (event.key === "Enter") {
+
+                if (filteredPages.length > 0) {
+
+                    event.preventDefault();
+
+                    const index = selectedIndex >= 0
+                        ? selectedIndex
+                        : 0;
+
+                    window.location.href = filteredPages[index].url;
+                }
+
+            }
+
+            if (event.key === "Escape") {
+
+                results.hide();
+                selectedIndex = -1;
+
+            }
+
+        });
+
+        // Destaca a opção selecionada
+        function updateSelection() {
+
+            results.find(".search-result")
+                .removeClass("active")
+                .eq(selectedIndex)
+                .addClass("active");
+
+        }
+
+        // Fecha os menus ao clicar fora
+        $(document).on("click", function (event) {
+
+            if (!$(event.target).closest("#input-search").length) {
+                results.hide();
+            }
+
+            if (!$(event.target).closest("#user-section").length) {
+                userDropdown.stop(true, true).slideUp(150);
+                userSection.removeClass("open");
+            }
+
+        });
+
+    });
+</script>

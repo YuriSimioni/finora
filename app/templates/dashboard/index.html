@@ -1,0 +1,16 @@
+{% extends "base/base.html" %}
+
+{% block title %}Dashboard - {{current_user.name}} {{current_user.surname}}{% endblock title %}
+
+
+{% block header %}
+<link rel="stylesheet" href="{{url_for('static', filename='css/auth/login.css')}}">
+{% endblock header %}
+
+{% block content %}
+
+
+<h1>Dashboard {{current_user.name}}</h1>
+<a href="{{url_for('auth.logout')}}">Sair</a>
+
+{% endblock content %}

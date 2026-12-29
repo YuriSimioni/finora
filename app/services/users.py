@@ -1,4 +1,6 @@
 
+from datetime import datetime, timezone
+
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
@@ -83,3 +85,9 @@ class UserServices:
         except IntegrityError:
             db.session.rollback()
             return None, None, None
+
+    @staticmethod
+    def update_last_login(user: User) -> None:
+        user.last_login = datetime.now(timezone.utc)
+        db.session.commit()
+        

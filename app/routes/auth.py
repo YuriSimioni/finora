@@ -1,4 +1,5 @@
 from flask import Blueprint, flash, render_template, request, redirect, url_for
+from flask_login import current_user, login_user, logout_user
 from pydantic import BaseModel, ValidationError
 from app.schemas.users import SchemaUserLogin
 from app.services.users import UserServices
@@ -7,6 +8,11 @@ auth_bp: Blueprint = Blueprint("auth", __name__)
 
 @auth_bp.route("/login", methods=["POST", "GET"])
 def login():
+    
+    if current_user.is_authenticated:
+        flash("Você já esta autenticado.", "info")
+        return redirect(url_for("dashboard.index"))
+    
     if request.method == "POST":
         try:
             data_form: BaseModel = SchemaUserLogin.model_validate(
@@ -20,7 +26,10 @@ def login():
                 return redirect(url_for("auth.login"))
             
             if user:
+                login_user(user)
+                UserServices.update_last_login(user)
                 flash("Login realizado com sucesso.", "success")
+                return redirect(url_for("dashboard.index"))
             
             
         except ValidationError as e:
@@ -36,3 +45,9 @@ def login():
 
             return redirect(url_for("auth.login"))
     return render_template("auth/login.html")
+
+@auth_bp.route("/logout")
+def logout():
+    logout_user()
+    flash("Você foi desconectado.", "success")
+    return redirect(url_for("auth.login"))

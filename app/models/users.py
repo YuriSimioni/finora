@@ -1,6 +1,7 @@
+from typing import Any
 from uuid import uuid4
 from datetime import datetime, timezone
-
+from flask_login import UserMixin, current_user
 from sqlalchemy import (
     Integer,
     String,
@@ -8,12 +9,12 @@ from sqlalchemy import (
     Enum as SAEnum
 )
 from sqlalchemy.orm import Mapped, mapped_column
-
+from zoneinfo import ZoneInfo
 from app.core.extensions import db
 from app.enums.users import UserRoles, UserStatus
 
 
-class User(db.Model):
+class User(db.Model, UserMixin):
 
     __tablename__ = "users"
 
@@ -90,3 +91,25 @@ class User(db.Model):
         nullable=False,
         default=lambda: datetime.now(timezone.utc)
     )
+    
+    @property
+    def is_banned(self) -> bool:
+        return self.status == UserStatus.BANNED
+
+
+    @property
+    def is_active(self) -> bool:  # type: ignore[override]
+        return self.status == UserStatus.ACTIVE
+
+    @property
+    def get_last_login(self) -> str | Any:
+
+        if self.last_login is None:
+            return None
+
+        local_date = self.last_login.replace(
+            tzinfo=ZoneInfo("UTC")
+        ).astimezone(ZoneInfo("America/Sao_Paulo"))
+
+        return local_date
+                

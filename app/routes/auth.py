@@ -1,7 +1,7 @@
 from flask import Blueprint, flash, render_template, request, redirect, url_for
 from pydantic import BaseModel, ValidationError
 from app.schemas.users import SchemaUserLogin
-
+from app.services.users import UserServices
 
 auth_bp: Blueprint = Blueprint("auth", __name__)
 
@@ -13,15 +13,14 @@ def login():
                 request.form.to_dict()
             )
             
-            list_user: dict[str, str] = {
-                "login": "administrator",
-                "password": "150423Yuri!"
-            }
+            user, error, category= UserServices.authenticate(login=data_form.login, password=data_form.password)
             
-            if data_form.login == list_user["login"] and data_form.password == list_user["password"]:
-                flash("Usuário autenticado com successo.", "success")
-            else:
-                flash("Usuário ou senha incorretos.", "danger")
+            if error:
+                flash(error, category or "danger")
+                return redirect(url_for("auth.login"))
+            
+            if user:
+                flash("Login realizado com sucesso.", "success")
             
             
         except ValidationError as e:

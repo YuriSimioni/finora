@@ -17,7 +17,10 @@ def create_app() -> Flask:
     def index():
         return redirect(url_for("auth.login"))
     
+    from app.models import User
+    
     with app.app_context():
+  
         db.create_all()
     
     return app

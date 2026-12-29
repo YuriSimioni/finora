@@ -1,10 +1,12 @@
 from flask import Flask, redirect, url_for
+from app.core.config import Config
 from app.core.extensions import db
+
 def create_app() -> Flask:
     
     app: Flask = Flask(__name__)
     
-    app.config["SECRET_KEY"] = "abobora"
+    app.config.from_object(Config)
     
     db.init_app(app)
     
@@ -14,7 +16,6 @@ def create_app() -> Flask:
     @app.route("/")
     def index():
         return redirect(url_for("auth.login"))
-    
     
     with app.app_context():
         db.create_all()

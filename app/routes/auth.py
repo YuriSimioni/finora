@@ -1,6 +1,5 @@
 from flask import Blueprint, flash, render_template, request, redirect, url_for
 from pydantic import BaseModel, ValidationError
-from app.interfaces.users import User
 from app.schemas.users import SchemaUserLogin
 
 
@@ -14,6 +13,16 @@ def login():
                 request.form.to_dict()
             )
             
+            list_user: dict[str, str] = {
+                "login": "administrator",
+                "password": "150423Yuri!"
+            }
+            
+            if data_form.login == list_user["login"] and data_form.password == list_user["password"]:
+                flash("Usuário autenticado com successo.", "success")
+            else:
+                flash("Usuário ou senha incorretos.", "danger")
+            
             
         except ValidationError as e:
             from app.core.validators import ERROR_MESSAGES, FIELD_LABELS
@@ -24,7 +33,7 @@ def login():
                 field_name = FIELD_LABELS.get(field, field)
                 message = ERROR_MESSAGES.get(error_type, "Dados inválidos.")
 
-                flash(f"{field_name}: {message}", "danger")
+                flash(f"{field_name}: {message}", "warning")
 
             return redirect(url_for("auth.login"))
     return render_template("auth/login.html")

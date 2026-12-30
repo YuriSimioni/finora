@@ -1,7 +1,6 @@
-
 from functools import wraps
 
-from flask import abort
+from flask import flash, redirect, url_for
 from flask_login import current_user, login_required
 
 from app.enums.users import UserRoles
@@ -16,7 +15,11 @@ def role_required(*roles: UserRoles):
         def decorated_view(*args, **kwargs):
 
             if current_user.role not in roles:
-                abort(403)
+                flash(
+                    "Você não possui permissão para acessar esta página.",
+                    "danger"
+                )
+                return redirect(url_for("dashboard.index"))
 
             return func(*args, **kwargs)
 

@@ -1,0 +1,79 @@
+{% extends "base/base.html" %} {% block title %} Contas - {{current_user.name }}
+{{ current_user.surname }} {% endblock %} {% block header%}
+<link
+  rel="stylesheet"
+  href="{{ url_for('static', filename='css/account/index.css') }}"
+/>
+{% endblock %} {% block content %} {% include "base/header.html" %} {% include
+"base/sidebar.html" %}
+
+<div id="content">
+  <section id="top-section">
+    <h1>Contas Financeiras</h1>
+  </section>
+  <section id="section-cards">
+    <div class="card green">
+      <i data-lucide="credit-card-check"></i>
+      <div class="card-info">
+        <p class="card-data">{{account_active_numbers}}</p>
+        <p class="card-description">Total de contas ativas</p>
+      </div>
+    </div>
+    <div class="card red">
+      <i data-lucide="credit-card-x"></i>
+      <div class="card-info">
+        <p class="card-data">{{account_active_numbers}}</p>
+        <p class="card-description">Total de contas desativadas</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="table-info">
+    <div id="top-table-info">
+      <h2>Contas registradas</h2>
+      <a href="">
+        <i data-lucide="plus"></i>
+        Nova Conta
+      </a>
+    </div>
+    <table>
+      <thead>
+        <th>Ordem</th>
+        <th>Nome</th>
+        <th>Status</th>
+        <th>Criador</th>
+        <th>Criado em</th>
+        <th>Função</th>
+      </thead>
+      <tbody>
+        {% for account in list_account %}
+
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ account.name }}</td>
+          <td>
+            {% if account.is_active == 1 %}
+            <p class="badged active">Ativa</p>
+            {% endif %} {% if account.is_active == 0 %}
+            <p class="badged inactive">Desativada</p>
+            {% endif %}
+          </td>
+          <td>{{account.owner.name}} {{account.owner.surname}}</td>
+          <td>{{ account.created_at.strftime('%d/%m/%Y') }}</td>
+          <td class="td-functions">
+            <a href="" class="delete" title="Deletar conta {{account.name}}">
+              <i data-lucide="trash"></i>
+            </a>
+            <a href="" class="view" title="Visualizar conta {{account.name}}">
+              <i data-lucide="eye"></i>
+            </a>
+          </td>
+        </tr>
+
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+
+{% endblock %}
